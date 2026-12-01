@@ -31,21 +31,18 @@ const fzLocal = {
 };
 
 export const definitions: DefinitionWithExtend[] = [
+    // controlling devices
     {
-        fingerprint: [{modelID: "CCT-I", manufacturerName: "Paulmann Licht GmbH"}],
-        model: "CCT-I",
-        vendor: "Paulmann",
-        description: "Tunable white light controller with integrated motion sensor (tested with Skyla 948.64)",
-        extend: [m.light({colorTemp: {range: [153, 370]}})],
-    },
-    {
+        // 94842
         zigbeeModel: ["94842"],
         model: "94842",
         vendor: "Paulmann",
         description: "Outdoor lighting Zigbee motion detector",
         extend: [m.light({colorTemp: {range: [153, 370]}})],
     },
+    // remote control
     {
+        // 501.37
         zigbeeModel: ["501.37"],
         model: "501.37",
         vendor: "Paulmann",
@@ -70,6 +67,7 @@ export const definitions: DefinitionWithExtend[] = [
         meta: {multiEndpoint: true},
     },
     {
+        // 501.34
         zigbeeModel: ["501.34"],
         model: "501.34",
         vendor: "Paulmann",
@@ -93,6 +91,7 @@ export const definitions: DefinitionWithExtend[] = [
         ],
         meta: {multiEndpoint: true},
     },
+    // URail adapter
     {
         zigbeeModel: ["H036-0500"],
         model: "968.93",
@@ -101,12 +100,50 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light()],
     },
     {
-        fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH"}],
-        model: "948.47/29165",
+        // generic RGBW light
+        fingerprint: [
+            // if no fingerprint has matched, the zigbeeModel is tried
+            // low priority -1 ensures those catch only last resort
+            {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", priority: -1}, // 948.47 291.65
+            {modelID: "RGBW light ", manufacturerName: "Paulmann Licht GmbH ", priority: -1}, // 500.54
+            {modelID: "RGBW light", priority: -1}, // was added to 500.49
+            {modelID: "RGBW_light", priority: -1}, // was added to 500.49
+            //{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "1400-0001"}, // 500.47
+        ],
+        model: "Paulmann RGBW Light",
         vendor: "Paulmann",
-        description: "RGBW light",
-        extend: [m.light({colorTemp: {range: [153, 500]}, color: {modes: ["xy", "hs"]}})],
+        description: "Generic RGBW light, Paulmann RGBW+ offering RGB and tuneable white",
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"]}})],
         // range max 500 is most likely too much, could be 454 or 370 or 333
+        // some devices have RGBW with single white and some with tuneable white
+    },
+    {
+        // generic CCT light
+        fingerprint: [
+            // low priority -1 ensures those catch only last resort
+            {modelID: "CCT Light", manufacturerName: "Paulmann lamp", priority: -1}, // 503.95 503.92 503.93
+            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", priority: -1}, // 500.64
+            {modelID: "CCT-I", manufacturerName: "Paulmann Licht GmbH", priority: -1}, // ???
+            {modelID: "CCT light", priority: -1}, // was added to 50064
+            {modelID: "CCT_light", priority: -1}, // was added to 50064
+            {modelID: "CCT light ", priority: -1}, // was added to 50064
+        ],
+        model: "Paulmann CCT Light",
+        vendor: "Paulmann",
+        description: "Generic CCT light, offering tuneable white",
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 454]}})], // slightly better than 150-500
+        // color range can be read from attributes reliably {"colorTempPhysicalMax":454,"colorTempPhysicalMin":153}
+        // 153 mired =6536K, 370 mired =2700K, 454 mired =2200K
+        // some devices get confused, if out of band values are set
+        // zigbee-herdsman should read the range from the device instead of setting 150-500
+    },
+    // specific lights get higher priority, count of additionally fingerprinted attributes
+    {
+        fingerprint: [{modelID: "CCT-I", manufacturerName: "Paulmann Licht GmbH", priority: 1}],
+        model: "CCT-I",
+        vendor: "Paulmann",
+        description: "Tunable white light controller with integrated motion sensor (tested with Skyla 948.64)",
+        extend: [m.light({colorTemp: {range: [153, 370]}})],
     },
     {
         zigbeeModel: ["H036-0007"],
@@ -137,29 +174,17 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light()],
     },
     {
-        fingerprint: [{modelID: "500.47"}, {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "1400-0001"}],
+        fingerprint: [{modelID: "500.47"}, {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "1400-0001"}], // this matches too broadly
         model: "500.47",
         vendor: "Paulmann",
         description: "SmartHome Zigbee MaxLED RGBW controller",
         extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"], enhancedHue: true, applyRedFix: true}})],
     },
     {
-        fingerprint: [
-            {modelID: "RGBW light ", manufacturerName: "Paulmann Licht GmbH ", softwareBuildID: "1218-0909", dateCode: "Jan 24 2019", priority: 1},
-        ],
-        model: "500.54",
+        zigbeeModel: ["500.49"],
+        model: "50049",
         vendor: "Paulmann",
-        description: "SmartHome E27 Bulb Opal 7,5W 650lm, RGB and tuneable white 2700K-6500K",
-        extend: [
-            m.identify(),
-            m.light({powerOnBehavior: false, colorTemp: {range: [153, 370], startup: false}, color: {modes: ["xy", "hs"], enhancedHue: true}}),
-        ],
-    },
-    {
-        zigbeeModel: ["RGBW light", "500.49", "RGBW_light"],
-        model: "50049/500.63",
-        vendor: "Paulmann",
-        description: "Smart Home Zigbee YourLED RGB Controller max. 60W / Smart Home Zigbee LED Reflektor 3,5W GU10 RGBW dimmbar",
+        description: "Smart Home Zigbee YourLED RGB Controller max. 60W",
         extend: [m.light({colorTemp: {range: undefined}, color: {modes: ["xy", "hs"], applyRedFix: true}})],
     },
     {
@@ -221,7 +246,7 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: undefined}})],
     },
     {
-        fingerprint: [{modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", dateCode: "20190515"}],
+        fingerprint: [{modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", dateCode: "20190515"}], // this matches too broadly
         zigbeeModel: ["500.46"],
         model: "500.46",
         vendor: "Paulmann",

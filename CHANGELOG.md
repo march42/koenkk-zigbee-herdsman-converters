@@ -1,5 +1,15 @@
 # Changelog
 
+* Paulmann RGBW Light
+  - removed `500.45` not doubtlessly identifyable
+  - removed `500.47` not doubtlessly identifyable
+  - removed `50049/500.63` matching `RGBW light` and `RGBW_light`
+  - `948.47/29165` matches t0o broadly
+* Paulmann CCT Light
+  - removed `503.95` not doubtlessly identifyable
+  - removed `50064` matches too broadly
+  - removed `948.47/29165` matches too broadly
+
 ## [26.139.0](https://github.com/Koenkk/zigbee-herdsman-converters/compare/v26.138.0...v26.139.0) (2026-11-29)
 
 
