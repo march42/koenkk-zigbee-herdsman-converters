@@ -40,6 +40,10 @@ export function mockDevice(
         powerSource?: string;
         softwareBuildID?: string;
         ieeeAddr?: string;
+        stackVersion?: number;
+        zclVersion?: number;
+        hardwareVersion?: number;
+        dateCode?: string;
     },
     type: DeviceType = "Router",
 ) {
@@ -57,10 +61,10 @@ export function mockDevice(
         args.powerSource,
         args.modelID,
         args.applicationVersion,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
+        args.stackVersion,
+        args.zclVersion,
+        args.hardwareVersion,
+        args.dateCode,
         args.softwareBuildID,
         InterviewState.InProgress,
         {},
