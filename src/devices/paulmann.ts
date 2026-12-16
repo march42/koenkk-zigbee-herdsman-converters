@@ -32,11 +32,260 @@ const fzLocal = {
 
 export const definitions: DefinitionWithExtend[] = [
     {
+        fingerprint: [
+            {modelID: "CCT Light", manufacturerName: "Paulmann lamp"}, // unnecessary is 503.94 - PR 4384
+            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", dateCode: "20190515"}, // unnecessary without additional data
+            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", priority: 0}, // these match too loose
+        ],
+        zigbeeModel: ["CCT light", "CCT_light", "CCT light "], // these match way too broad
+        model: "PLM_CCT_Light", // model was mostly wrong, not every CCT light is a 500.64
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home Light, Tuneable White 2700-6500K",
+        extend: [m.light({colorTemp: {range: [153, 370]}})],
+    },
+    {
+        fingerprint: [
+            {
+                // i think this should match broader or a bunch of lights have color temperature limited
+                modelID: "CCT Light",
+                manufacturerName: "Paulmann lamp",
+                // dateCode: "20200710", diffent even for 503.91
+                softwareBuildID: "00.00.01",
+                hardwareVersion: 21,
+                zclVersion: 2,
+                applicationVersion: 1,
+                stackVersion: 1,
+                priority: 2,
+            },
+            {modelID: "CCT light bulb", priority: 0}, // matching very loose - from commit 2f4c0d7 for 50394
+            {modelID: "CCT_light_bulb", priority: 0}, // matching very loose - from commit 2f4c0d7 for 50394
+        ],
+        model: "PLM_CCT_Light_2200-6500K", // icon was not displayed, maybe because of spaces in model
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home Light, Tuneable White 2200-6500K", // shortened description, as requested by customer
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 454]}})],
+        /* whiteLabel is cosmetic
+         ** the defined fingerprints identify the series and change the device's appearance
+         ** this is not necessary for functionality
+         */
+        whiteLabel: [
+            {
+                fingerprint: [
+                    {
+                        modelID: "CCT Light",
+                        manufacturerName: "Paulmann lamp",
+                        dateCode: "20190916", // seen with 503.91
+                        softwareBuildID: "00.00.01",
+                        hardwareVersion: 21,
+                        zclVersion: 2,
+                        applicationVersion: 1,
+                        stackVersion: 1,
+                        priority: 3,
+                    },
+                    {
+                        modelID: "CCT Light",
+                        manufacturerName: "Paulmann lamp",
+                        dateCode: "20200710", // seen with 503.91, 503.92, 503.94, 503.95
+                        softwareBuildID: "00.00.01",
+                        hardwareVersion: 21,
+                        zclVersion: 2,
+                        applicationVersion: 1,
+                        stackVersion: 1,
+                        priority: 3,
+                    },
+                ],
+                model: "503.91/92/93/94/95/96",
+                vendor: "Paulmann",
+                description: "Filament LED, Tuneable White 2200-6500K",
+            },
+        ],
+    },
+    {
+        fingerprint: [
+            {
+                modelID: "RGBW light ",
+                manufacturerName: "Paulmann Licht GmbH ",
+                softwareBuildID: "1218-0909",
+                dateCode: "20160712",
+                applicationVersion: 1,
+                hardwareVersion: 1,
+                priority: 2,
+            }, // legacy lamp PR #14139
+            {modelID: "RGBW light ", manufacturerName: "Paulmann Licht GmbH ", priority: 0}, // loose match catching as fallback
+            {modelID: "RGBW light", priority: 0}, // loose match catching as fallback (is this better than zigbeeModel matching?)
+            {modelID: "RGBW_light", priority: 0}, // loose match catching as fallback (is this better than zigbeeModel matching?)
+            {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", priority: 0}, // match is very broad, from model "948.47/29165"
+        ],
+        model: "PLM_RGBW_Light",
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home Light, RGBW",
+        extend: [
+            m.identify(),
+            m.light({
+                colorTemp: {range: [153, 370], startup: false},
+                color: {modes: ["xy", "hs"], enhancedHue: true, applyRedFix: true},
+                powerOnBehavior: false,
+                turnsOffAtBrightness1: true,
+            }),
+        ],
+        whiteLabel: [
+            {
+                fingerprint: [
+                    {
+                        modelID: "RGBW light ",
+                        manufacturerName: "Paulmann Licht GmbH ",
+                        softwareBuildID: "1218-0909",
+                        dateCode: "Jan 24 2019",
+                        zclVersion: 2,
+                        applicationVersion: 6,
+                        stackVersion: 1,
+                        hardwareVersion: 1,
+                        priority: 2,
+                    },
+                ],
+                model: "500.54",
+                vendor: "Paulmann",
+                description: "Smart Home LED E27 7.5W 650lm RGBW 2700K",
+            },
+            {
+                fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH"}],
+                model: "948.47/29165",
+                vendor: "Paulmann",
+                description: "RGBW light",
+            },
+        ],
+    },
+    {
+        fingerprint: [
+            {modelID: "Dimmablelight", priority: 0}, // was at 50044/50045
+            {manufacturerName: "Paulmann Licht GmbH", modelID: "Dimmable", priority: 0}, // was at 93999
+        ],
+        model: "PLM_Dimmable_Light",
+        vendor: "Paulmann",
+        description: "Zigbee Dimmer, Switch/Dimm Controller or Dimmable Light, ",
+        extend: [m.light()],
+    },
+    {
         fingerprint: [{modelID: "CCT-I", manufacturerName: "Paulmann Licht GmbH"}],
         model: "CCT-I",
         vendor: "Paulmann",
         description: "Tunable white light controller with integrated motion sensor (tested with Skyla 948.64)",
         extend: [m.light({colorTemp: {range: [153, 370]}})],
+    },
+    {
+        zigbeeModel: ["500.43"], // 500.43 is cephei Switch Controller
+        model: "500.43",
+        vendor: "Paulmann",
+        description: "Smart Home Cephei Switch Controller",
+        extend: [m.onOff({powerOnBehavior: false})],
+    },
+    {
+        zigbeeModel: ["500.44"], // 500.44 is cephei Switch/Dimm Controller
+        model: "500.44",
+        vendor: "Paulmann",
+        description: "Smart Home Cephei Switch/Dimm Controller",
+        extend: [m.light()], // {color: {applyRedFix: true}} is unnecessary for Switch/Dimm Controller
+    },
+    {
+        fingerprint: [{modelID: "500.45", priority: 0}],
+        model: "500.45",
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home MaxLED Switch/Dimm Controller max. 144W 24V",
+        extend: [m.light()],
+        whiteLabel: [
+            {
+                // priority:-2 because it is indistinguishable and should not match
+                fingerprint: [{modelID: "798.15", priority: -2}], // dummy modelID: "500.45"
+                model: "798.15",
+                vendor: "Paulmann",
+                description: "Pendulum Light Aptare",
+            },
+        ],
+    },
+    {
+        fingerprint: [
+            {modelID: "500.46", priority: 0}, // manufacturerName: "Paulmann Licht", softwareBuildID: "1400-0001", dateCode: "20190515", applicationVersion:15,hardwareVersion:1,stackVersion:1,zclVersion:3,
+            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", dateCode: "20190515", priority: 1}, // is it a 500.46
+        ],
+        //zigbeeModel: ["500.46"],
+        model: "500.46",
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home MaxLED Tuneable White Controller max. 144W 24V",
+        extend: [m.light({colorTemp: {range: [153, 370]}})],
+        whiteLabel: [
+            {
+                // priority:-2 because it is indistinguishable and should not match
+                fingerprint: [{modelID: "500.64", priority: -2}], // dummy modelID: "500.46"
+                model: "500.64",
+                vendor: "Paulmann",
+                description: "Down Lights Tuneable White 2700-6500K 3x3.5W 3x180lm",
+            },
+        ],
+    },
+    {
+        fingerprint: [
+            {modelID: "500.47", priority: 1},
+            {
+                modelID: "RGBW",
+                manufacturerName: "Paulmann Licht GmbH",
+                softwareBuildID: "1400-0001",
+                dateCode: "20190515",
+                applicationVersion: 19,
+                hardwareVersion: 16,
+                stackVersion: 1,
+                zclVersion: 3,
+                priority: 3,
+            }, // older 500.45 with nxp chip
+            {
+                modelID: "RGBW",
+                manufacturerName: "Paulmann Licht GmbH",
+                softwareBuildID: "P4X100",
+                applicationVersion: 0,
+                hardwareVersion: 147,
+                stackVersion: 2,
+                zclVersion: 3,
+                priority: 3,
+            }, // newer 500.45 with Telink chip
+        ],
+        model: "500.47",
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home MaxLED RGBW Controller max. 144W 24V",
+        extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"], enhancedHue: true, applyRedFix: true}})],
+        whiteLabel: [
+            {
+                // priority:-2 because it is indistinguishable and should not match
+                fingerprint: [{modelID: "500.65", priority: -2}], // dummy modelID: "500.47"
+                model: "500.65",
+                vendor: "Paulmann",
+                description: "Down Lights RGBW 2700K 3x6.5W 3x470lm",
+            },
+        ],
+    },
+    {
+        fingerprint: [{modelID: "500.48", priority: 1}],
+        //zigbeeModel: ["500.48"],
+        model: "500.48",
+        version: "0.0.1", // version to ensure Zigbee2MQTT configures again
+        vendor: "Paulmann",
+        description: "Smart Home Zigbee YourLED dim/switch controller max. 60 W 12V",
+        extend: [m.light()],
+    },
+    {
+        fingerprint: [
+            {modelID: "500.49", priority: 1},
+            //{modelID: "RGBW light", priority: 0}, // needs more attributes for fingerprinting
+            //{modelID: "RGBW_light", priority: 0}, // needs more attributes for fingerprinting
+        ],
+        model: "500.49",
+        vendor: "Paulmann",
+        description: "Smart Home Zigbee YourLED RGB Controller max. 60W 12V",
+        extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"], applyRedFix: true}})],
     },
     {
         zigbeeModel: ["94842"],
@@ -101,14 +350,6 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light()],
     },
     {
-        fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH"}],
-        model: "948.47/29165",
-        vendor: "Paulmann",
-        description: "RGBW light",
-        extend: [m.light({colorTemp: {range: [153, 500]}, color: {modes: ["xy", "hs"]}})],
-        // range max 500 is most likely too much, could be 454 or 370 or 333
-    },
-    {
         zigbeeModel: ["H036-0007"],
         model: "929.66",
         vendor: "Paulmann",
@@ -130,40 +371,6 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.onOff()],
     },
     {
-        zigbeeModel: ["Dimmablelight"],
-        model: "50044/50045",
-        vendor: "Paulmann",
-        description: "SmartHome Zigbee Dimmer or LED-stripe",
-        extend: [m.light()],
-    },
-    {
-        fingerprint: [{modelID: "500.47"}, {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "1400-0001"}],
-        model: "500.47",
-        vendor: "Paulmann",
-        description: "SmartHome Zigbee MaxLED RGBW controller",
-        extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"], enhancedHue: true, applyRedFix: true}})],
-    },
-    {
-        fingerprint: [
-            {modelID: "RGBW light ", manufacturerName: "Paulmann Licht GmbH ", softwareBuildID: "1218-0909", dateCode: "Jan 24 2019", priority: 1},
-            {modelID: "RGBW light ", manufacturerName: "Paulmann Licht GmbH ", softwareBuildID: "1218-0909", dateCode: "20160712", priority: 1},
-        ],
-        model: "500.54",
-        vendor: "Paulmann",
-        description: "SmartHome E27 Bulb Opal 7,5W 650lm, RGB and tuneable white 2700K-6500K",
-        extend: [
-            m.identify(),
-            m.light({powerOnBehavior: false, colorTemp: {range: [153, 370], startup: false}, color: {modes: ["xy", "hs"], enhancedHue: true}}),
-        ],
-    },
-    {
-        zigbeeModel: ["RGBW light", "500.49", "RGBW_light"],
-        model: "50049/500.63",
-        vendor: "Paulmann",
-        description: "Smart Home Zigbee YourLED RGB Controller max. 60W / Smart Home Zigbee LED Reflektor 3,5W GU10 RGBW dimmbar",
-        extend: [m.light({colorTemp: {range: undefined}, color: {modes: ["xy", "hs"], applyRedFix: true}})],
-    },
-    {
         zigbeeModel: ["RGBCW_LIGHT"],
         model: "4137",
         vendor: "Paulmann",
@@ -178,56 +385,11 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"]}})],
     },
     {
-        fingerprint: [
-            {
-                modelID: "CCT Light",
-                manufacturerName: "Paulmann lamp",
-                dateCode: "20190916", // 503.91 503.93
-                hardwareVersion: 21,
-                softwareBuildID: "00.00.01",
-                priority: 3,
-            },
-            {
-                modelID: "CCT Light",
-                manufacturerName: "Paulmann lamp",
-                dateCode: "20200710", // 503.92 503.94 503.95 503.96
-                hardwareVersion: 21,
-                softwareBuildID: "00.00.01",
-                priority: 3,
-            },
-            {modelID: "CCT light bulb", priority: 0}, // matching very loose - from commit 2f4c0d7 for 50394
-            {modelID: "CCT_light_bulb", priority: 0}, // matching very loose - from commit 2f4c0d7 for 50394
-        ],
-        model: "Paulmann_CCT_Light_2200-6500K", // icon was not displayed, maybe because of spaces in model
-        vendor: "Paulmann",
-        description: "Paulmann tuneable white 2200-6500K", // shortened description, as requested by customer
-        extend: [m.identify(), m.light({colorTemp: {range: [153, 454]}})],
-    },
-    {
-        fingerprint: [
-            //{modelID: "CCT Light", manufacturerName: "Paulmann lamp"}, // unnecessary is 503.94 - PR 4384
-            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH"}, // these match too loose
-        ],
-        zigbeeModel: ["CCT light", "CCT_light", "CCT light "], // these match way too broad
-        model: "50064", // model is wrong - the 500.64 are actually down lights behind 500.46 CCT controller
-        vendor: "Paulmann",
-        description: "SmartHome LED spot",
-        extend: [m.light({colorTemp: {range: undefined}})],
-    },
-    {
         zigbeeModel: ["H036-0006"],
         model: "929.63",
         vendor: "Paulmann",
         description: "SmartHome Zigbee LED-Modul Coin 1x6W Tunable White",
         extend: [m.light({colorTemp: {range: undefined}})],
-    },
-    {
-        fingerprint: [{modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", dateCode: "20190515"}],
-        zigbeeModel: ["500.46"],
-        model: "500.46",
-        vendor: "Paulmann",
-        description: "SmartHome Zigbee MaxLED tunable white controller max. 144W / 24V DC",
-        extend: [m.light({colorTemp: {range: [153, 370]}})],
     },
     {
         zigbeeModel: ["H036-0005"],
@@ -274,42 +436,6 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: [153, 350]}, color: {modes: ["xy", "hs"]}})],
     },
     {
-        zigbeeModel: ["500.43"], // 500.43 is cephei Master Switch Controller
-        model: "500.43",
-        vendor: "Paulmann",
-        description: "SmartHome controller (Relay)",
-        extend: [m.onOff({powerOnBehavior: false})],
-    },
-    {
-        zigbeeModel: ["500.44"], // 500.44 is cephei Master Switch/Dimm Controller
-        model: "500.44",
-        vendor: "Paulmann",
-        description: "URail power supply",
-        extend: [m.light({color: {applyRedFix: true}})],
-    },
-    {
-        zigbeeModel: ["500.45"], // 500.45 is MaxLED Switch/Dimm Controller
-        model: "500.45",
-        vendor: "Paulmann",
-        description: "SmartHome Zigbee Switch/Dimm Controller",
-        extend: [m.light()],
-    },
-    {
-        zigbeeModel: ["798.15"], // dummy, Aptare pendulum light is connected to the 500.45 controller
-        model: "798.15",
-        vendor: "Paulmann",
-        description: "Aptare pendulum light",
-        extend: [m.light()],
-    },
-    {
-        zigbeeModel: ["500.48"],
-        model: "500.48",
-        vendor: "Paulmann",
-        description: "SmartHome Zigbee YourLED dim/switch controller max. 60 W",
-        extend: [m.light()],
-    },
-    {
-        fingerprint: [{manufacturerName: "Paulmann Licht GmbH", modelID: "Dimmable"}], // this matches very loose
         zigbeeModel: ["H036-0001"],
         model: "93999",
         vendor: "Paulmann",
