@@ -35,14 +35,35 @@ export const definitions: DefinitionWithExtend[] = [
         fingerprint: [
             {modelID: "CCT Light", manufacturerName: "Paulmann lamp"}, // unnecessary is 503.94 - PR 4384
             {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", dateCode: "20190515"}, // unnecessary without additional data
-            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", priority: 0}, // these match too loose
+            {modelID: "CCT", manufacturerName: "Paulmann Licht GmbH", priority: 0}, // generic match
+            {modelID: "CCT light ", manufacturerName: "Paulmann Licht GmbH ", priority: 0}, // generic match
         ],
         zigbeeModel: ["CCT light", "CCT_light", "CCT light "], // these match way too broad
         model: "PLM_CCT_Light", // model was mostly wrong, not every CCT light is a 500.64
         version: "0.0.1", // version to ensure Zigbee2MQTT configures again
         vendor: "Paulmann",
         description: "Smart Home Light, Tuneable White 2700-6500K",
-        extend: [m.light({colorTemp: {range: [153, 370]}})],
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 370]}})],
+        whiteLabel: [
+            {
+                fingerprint: [
+                    {
+                        modelID: "CCT light ",
+                        manufacturerName: "Paulmann Licht GmbH ",
+                        softwareBuildID: "1218-0909",
+                        dateCode: "20160301",
+                        zclVersion: 2,
+                        applicationVersion: 1,
+                        stackVersion: 1,
+                        hardwareVersion: 1,
+                        priority: 2,
+                    },
+                ],
+                model: "500.53/56", // indistinguishable
+                vendor: "Paulmann",
+                description: "Smart Home LED Tuneable White 2700-6500K", // according to catalog, lamps claim 2700-5000K (200-370 mireds)
+            },
+        ],
     },
     {
         fingerprint: [
@@ -160,7 +181,7 @@ export const definitions: DefinitionWithExtend[] = [
     },
     {
         fingerprint: [
-            {modelID: "Dimmablelight", priority: 0}, // was at 50044/50045
+            {modelID: "Dimmable light", priority: 0}, // was at 50044/50045
             {manufacturerName: "Paulmann Licht GmbH", modelID: "Dimmable", priority: 0}, // was at 93999
         ],
         model: "PLM_Dimmable_Light",
@@ -176,8 +197,8 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: [153, 370]}})],
     },
     {
-        zigbeeModel: ["500.43"], // 500.43 is cephei Switch Controller
-        model: "500.43",
+        zigbeeModel: ["500.43", "Switch Controller"], // 500.43 is cephei Switch Controller
+        model: "500.43", // removed duplicate model 50043
         vendor: "Paulmann",
         description: "Smart Home Cephei Switch Controller",
         extend: [m.onOff({powerOnBehavior: false})],
@@ -357,13 +378,6 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: undefined}, color: {modes: ["xy", "hs"]}})],
     },
     {
-        zigbeeModel: ["Switch Controller"],
-        model: "50043",
-        vendor: "Paulmann",
-        description: "SmartHome Zigbee Cephei Switch Controller",
-        extend: [m.onOff()],
-    },
-    {
         zigbeeModel: ["50131"],
         model: "501.31",
         vendor: "Paulmann",
@@ -413,7 +427,7 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: undefined}})],
     },
     {
-        fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht"}], // looks more like 500.47 MaxLED RGBW controller
+        fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht"}],
         zigbeeModel: ["371000002"],
         model: "371000002",
         vendor: "Paulmann",
@@ -528,50 +542,43 @@ export const definitions: DefinitionWithExtend[] = [
     },
     {
         fingerprint: [
-            {modelID: "Dimmable Light", manufacturerName: "Paulmann lamp"},
+            {modelID: "Dimmable Light", manufacturerName: "Paulmann lamp"}, // 501.22 zclVersion:2,appVersion:1,stackVersion:1,hwVersion:1,dateCode:"20190427",swBuildId:"PMLDIM0A01"
             {modelID: "Dimmable Light ", manufacturerName: "Paulmann lamp "},
         ],
-        model: "501.22",
+        model: "501.22", // i guess not every Dimmable Light is a 501.22
         vendor: "Paulmann",
         description: "White E27 LED bulb, dimmable",
         extend: [m.light()],
     },
     {
+        /* 291.xx series RGBWW lamps
+         ** - 291.44 LED Birne E27 806lm 9W RGBW+ dimmbar Matt
+         ** - 291.45 LED Birne E27 1055lm 11W RGBW+ dimmbar Matt
+         **   - 291.51 Set of 3 Bulbs E27 1055lm
+         ** - 291.46 LED Kerze E14 470lm 5W RGBW+ dimmbar Matt
+         **   - 291.52 Set of 3 291.46
+         ** - 291.47 LED Reflektor GU10 350lm 4,8W RGBW+ dimmbar Weiß matt
+         ** - 291.48 LED Reflektor GU10 350lm 4,8W RGBW+ dimmbar Schwarz matt
+         **   - 291.53 Set of 3 291.48
+         ** - 291.49 LED Reflektor GU10 350lm 4,8W RGBW+ dimmbar Chrom matt
+         ** - 291.50 LED Drop E14 RGBW+ 2200-6500 470lm 4,9W
+         **   - 291.54 Set of 3 291.50
+         **
+         ** - 291.55 LED Filament Bulb E27 CCT 2200-6500
+         ** - 291.56 LED Filament Bulb E27 RGBW+ 2200-6500
+         **   - 291.63 Set of 3 291.56
+         ** - 291.57 LED Filament Edisson E27 CCT 2200-6500
+         ** - 291.58 LED Filament Edisson E27 RGBW+ 2200-6500
+         ** - 291.59 LED Filament Globe G95 E27 CCT 2200-6500
+         ** - 291.60 LED Filament Globe G95 E27 RGBW+ 2200-6500
+         ** - 291.61 LED Filament Globe G125 E27 CCT 2200-6500
+         ** - 291.62 LED Filament Globe G125 E27 RGBW+ 2200-6500
+         */
         fingerprint: [
             {
                 modelID: "RGBWW",
                 manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5401",
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5405",
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC540B",
-            },
-        ],
-        model: "291.48",
-        vendor: "Paulmann",
-        description: "Smart Home Zigbee LED Reflector GU10 4.8W RGBWW",
-        extend: [m.light({colorTemp: {range: [153, 454]}, color: {modes: ["xy", "hs"]}})],
-        whiteLabel: [
-            {
-                vendor: "Paulmann",
-                model: "291.53",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC540B"}],
-            },
-        ],
-    },
-    {
-        fingerprint: [
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5800",
+                softwareBuildID: "PIIC5800", // 291.46
             },
             {
                 modelID: "RGBWW",
@@ -586,51 +593,105 @@ export const definitions: DefinitionWithExtend[] = [
             {
                 modelID: "RGBWW",
                 manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC51104",
+                softwareBuildID: "PIIC51104", // 291.50
             },
             {
                 modelID: "RGBWW",
                 manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC51109",
+                softwareBuildID: "PIIC51109", // 291.50
             },
             {
                 modelID: "RGBWW",
                 manufacturerName: "Paulmann Licht GmbH",
                 softwareBuildID: "PIIC5120",
             },
+            {
+                modelID: "RGBWW",
+                manufacturerName: "Paulmann Licht GmbH",
+                softwareBuildID: "PIIC5A00", // 291.45
+            },
+            {
+                modelID: "RGBWW",
+                manufacturerName: "Paulmann Licht GmbH",
+                softwareBuildID: "PIIC5401", // white (291.47) or chrome (291.49)
+            },
+            {
+                modelID: "RGBWW",
+                manufacturerName: "Paulmann Licht GmbH",
+                softwareBuildID: "PIIC5405", // white (291.47) or chrome (291.49)
+            },
+            {
+                modelID: "RGBWW",
+                manufacturerName: "Paulmann Licht GmbH",
+                softwareBuildID: "PIIC540B", // black (291.48)
+            },
         ],
-        model: "291.46",
+        model: "PLM_RGBWW_Light",
         vendor: "Paulmann",
-        description: "Smart Home Zigbee LED bulb 4.9W Matt E14 RGBWW",
-        extend: [m.light({colorTemp: {range: [153, 454]}, color: {modes: ["xy", "hs"]}})],
+        description: "Smart Home Zigbee LED RGBWW 2200-6500K",
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 454]}, color: {modes: ["xy", "hs"]}})],
+        /* article 291.52 is a set of 3 291.46, 291.53 is a set of 3 291.48
+         ** for now, i prevent matching with *invalid* dateCode: "PreventMatch"
+         ** maybe this whiteLable should be deleted
+         */
         whiteLabel: [
             {
                 vendor: "Paulmann",
-                model: "291.52",
+                model: "291.45",
+                description: "Smart Home LED Bulb E27 1055lm 11W RGBW+ dimmbar Matt",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5A00"}],
+            },
+            {
+                vendor: "Paulmann",
+                model: "291.46",
+                description: "Smart Home LED Candle E14 470lm 5W Matt",
                 fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5800"}],
             },
             {
                 vendor: "Paulmann",
+                model: "291.47/48/49",
+                description: "Smart Home LED Reflektor GU10 350lm 4,8W RGBW+",
+                fingerprint: [
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5401"},
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5405"},
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC540B"}, // 291.48 black
+                ],
+            },
+            {
+                vendor: "Paulmann",
                 model: "291.50",
+                description: "Smart Home LED Drop E14 RGBW+ 2200-6500 470lm 4,9W",
                 fingerprint: [
                     {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51104"},
                     {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51109"},
                 ],
             },
-        ],
-    },
-    {
-        fingerprint: [
             {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5A00",
+                vendor: "Paulmann",
+                model: "291.51",
+                description: "Set of 3 Smart Home LED 291.45",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5A00", dateCode: "PreventMatch"}],
             },
+            {
+                vendor: "Paulmann",
+                model: "291.52",
+                description: "Set of 3 Smart Home LED 291.46",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5800", dateCode: "PreventMatch"}],
+            },
+            {
+                vendor: "Paulmann",
+                model: "291.53",
+                description: "Set of 3 Smart Home LED 291.48",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC540B", dateCode: "PreventMatch"}],
+            },
+            {
+                vendor: "Paulmann",
+                model: "291.54",
+                description: "Set of 3 Smart Home LED 291.50",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51109", dateCode: "PreventMatch"}],
+            },
+            // 291.63 Set of 3 291.56
         ],
-        model: "291.45",
-        vendor: "Paulmann",
-        description: "Smart Home Zigbee LED bulb 11W Matt E27 RGBWW",
-        extend: [m.light({colorTemp: {range: [153, 454]}, color: {modes: ["xy", "hs"]}})],
     },
     {
         fingerprint: tuya.fingerprint("TS000F", ["_TZ3210_hjxqqofs\u0000"]),
