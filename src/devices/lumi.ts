@@ -2103,7 +2103,7 @@ export const definitions: DefinitionWithExtend[] = [
         meta: {battery: {voltageToPercentage: {min: 2850, max: 3000}}},
         fromZigbee: [lumi.fromZigbee.lumi_basic, lumi.fromZigbee.lumi_temperature, fz.humidity, fz.pressure],
         toZigbee: [],
-        exposes: [e.battery(), e.temperature(), e.humidity(), e.pressure(), e.battery_voltage()],
+        exposes: [e.battery(), e.temperature(), e.humidity(), e.pressure(), e.battery_voltage(), e.power_outage_count(false)],
         extend: [m.quirkCheckinInterval("1_HOUR"), m.forcePowerSource({powerSource: "Battery"})],
     },
     {
@@ -2118,7 +2118,7 @@ export const definitions: DefinitionWithExtend[] = [
         ],
         fromZigbee: [lumi.fromZigbee.lumi_specific],
         exposes: [e.battery(), e.battery_voltage(), e.device_temperature(), e.power_outage_count(false)],
-        meta: {battery: {voltageToPercentage: {min: 2850, max: 3000}}},
+        meta: {battery: {voltageToPercentage: "3V_2100"}},
         extend: [
             lumi.modernExtend.addManuSpecificLumiCluster(),
             m.temperature(),
@@ -3758,6 +3758,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0515, type: 0x20},
                 description: "Minimum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.numeric({
@@ -3768,6 +3769,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0516, type: 0x20},
                 description: "Maximum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
         ],
@@ -3901,6 +3903,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0515, type: 0x20},
                 description: "Minimum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.numeric({
@@ -3911,6 +3914,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0516, type: 0x20},
                 description: "Maximum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
         ],
@@ -3943,6 +3947,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0515, type: 0x20},
                 description: "Minimum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.numeric({
@@ -3953,6 +3958,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0516, type: 0x20},
                 description: "Maximum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
         ],
@@ -5983,6 +5989,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0234, type: 0x21},
                 description: "Rotation sensitivity",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.enumLookup<"manuSpecificLumi", ManuSpecificLumi>({
@@ -5991,6 +5998,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x030a, type: 0x20},
                 description: "Dimming phase",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.numeric<"manuSpecificLumi", ManuSpecificLumi>({
@@ -6001,6 +6009,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0515, type: 0x20},
                 description: "Minimum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.numeric<"manuSpecificLumi", ManuSpecificLumi>({
@@ -6011,6 +6020,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x0516, type: 0x20},
                 description: "Maximum brightness level",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
         ],
@@ -6082,6 +6092,7 @@ export const definitions: DefinitionWithExtend[] = [
                 cluster: "manuSpecificLumi",
                 attribute: {ID: 0x030a, type: 0x20},
                 description: "Dimming phase",
+                entityCategory: "config",
                 zigbeeCommandOptions: {manufacturerCode},
             }),
             m.numeric<"manuSpecificLumi", ManuSpecificLumi>({
@@ -6692,14 +6703,7 @@ export const definitions: DefinitionWithExtend[] = [
 
             // Configure reporting so presence (0x0142) and PIR detection (0x014d) update autonomously.
             await reporting.bind(endpoint, coordinatorEndpoint, ["manuSpecificLumi"]);
-            await endpoint.configureReporting<"manuSpecificLumi", ManuSpecificLumi>(
-                "manuSpecificLumi",
-                [
-                    {attribute: {ID: 0x0142, type: Zcl.DataType.UINT8}, minimumReportInterval: 0, maximumReportInterval: 3600, reportableChange: 1},
-                    {attribute: {ID: 0x014d, type: Zcl.DataType.UINT8}, minimumReportInterval: 0, maximumReportInterval: 3600, reportableChange: 1},
-                ],
-                {manufacturerCode: manufacturerCode},
-            );
+            await lumi.configureManuSpecificReporting(endpoint, [0x0142, 0x014d]);
         },
         extend: [
             lumi.modernExtend.addManuSpecificLumiCluster(),
@@ -6987,11 +6991,7 @@ export const definitions: DefinitionWithExtend[] = [
             // Configure reporting so presence (0x0142) updates autonomously. Without this the CN firmware can stop
             // sending 0x0142 after idle while temp/humidity keep reporting (same class of bug as PS-S04D / #12383).
             await reporting.bind(endpoint, coordinatorEndpoint, ["manuSpecificLumi"]);
-            await endpoint.configureReporting<"manuSpecificLumi", ManuSpecificLumi>(
-                "manuSpecificLumi",
-                [{attribute: {ID: 0x0142, type: Zcl.DataType.UINT8}, minimumReportInterval: 0, maximumReportInterval: 3600, reportableChange: 1}],
-                {manufacturerCode: manufacturerCode},
-            );
+            await lumi.configureManuSpecificReporting(endpoint, [0x0142]);
         },
         extend: [
             lumi.modernExtend.addManuSpecificLumiCluster(),

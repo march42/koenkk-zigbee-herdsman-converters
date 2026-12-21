@@ -12,6 +12,7 @@ import * as m from "../lib/modernExtend";
 import * as reporting from "../lib/reporting";
 import * as globalStore from "../lib/store";
 import * as tuya from "../lib/tuya";
+import {createTuyaLedColorSupport} from "../lib/tuya/ledColor";
 import type {DefinitionWithExtend, Expose, Fz, KeyValue, KeyValueAny, Tuya, Tz, Zh} from "../lib/types";
 import * as utils from "../lib/utils";
 import {addActionGroup, hasAlreadyProcessedMessage, isDummyDevice, postfixWithEndpointName} from "../lib/utils";
@@ -19,6 +20,7 @@ import * as zosung from "../lib/zosung";
 
 const NS = "zhc:tuya";
 const {tuyaLight, tuyaBase, tuyaMagicPacket, dpBinary, dpNumeric, dpEnumLookup, tuyaWeatherForecast} = tuya.modernExtend;
+const singleGangLedColorSupport = createTuyaLedColorSupport({datapoint: 107, gangCount: 1});
 
 const e = exposes.presets;
 const ea = exposes.access;
@@ -8765,8 +8767,11 @@ export const definitions: DefinitionWithExtend[] = [
             e.power(),
             e.power_on_behavior().withAccess(ea.STATE_SET),
             tuya.exposes.backlightModeOffOn().withAccess(ea.STATE_SET),
+            ...singleGangLedColorSupport.exposes,
         ],
         extend: [tuya.modernExtend.tuyaBase({dp: true})],
+        fromZigbee: [singleGangLedColorSupport.fromZigbee],
+        toZigbee: [singleGangLedColorSupport.toZigbee],
         meta: {
             tuyaDatapoints: [
                 [1, "state", tuya.valueConverter.onOff],
@@ -10135,7 +10140,7 @@ export const definitions: DefinitionWithExtend[] = [
             },
             {vendor: "Lonsonho", model: "X701"},
             {vendor: "Bandi", model: "BDS03G1"},
-            tuya.whitelabel("Nous", "B1Z", "1 gang switch", ["_TZ3000_ctftgjwb"]),
+            tuya.whitelabel("Nous", "B1Z", "1 gang switch", ["_TZ3000_ctftgjwb", "_TZ3000_v5498kdm"]),
             tuya.whitelabel("Tuya", "XMSJ", "Zigbee USB power switch", ["_TZ3000_8n7lqbm0"]),
             tuya.whitelabel("Tuya", "ZG-001", "Smart home relay module", ["_TZ3000_g8n1n7lg"]),
             tuya.whitelabel("Nova Digital", "SA-1", "Safira smart light switch - 1 gang", ["_TZ3000_udl7uyd2"]),
@@ -11111,6 +11116,7 @@ export const definitions: DefinitionWithExtend[] = [
             "_TZE204_g5xqosu7",
             "_TZE200_9vpe3fl1",
             "_TZE28C1000000_alh14edn",
+            "_TZE28C1000000_hpyu4boh",
         ]),
         model: "TS0601_cover_8",
         vendor: "Tuya",
@@ -11122,7 +11128,7 @@ export const definitions: DefinitionWithExtend[] = [
                 te.coverPosition(),
                 e.enum("reverse_direction", ea.STATE_SET, ["forward", "back"]).withDescription("Reverse the motor direction"),
             ];
-            if (device?.manufacturerName !== "_TZE28C1000000_alh14edn") {
+            if (!["_TZE28C1000000_alh14edn", "_TZE28C1000000_hpyu4boh"].includes(device?.manufacturerName)) {
                 exps.push(
                     e.binary("motor_fault", ea.STATE, true, false).withDescription("Motor Fault"),
                     e
@@ -12513,6 +12519,7 @@ export const definitions: DefinitionWithExtend[] = [
             "_TZE200_rv6iuyxb" /* model: 'TRV06-AT', vendor: 'THALEOS' */,
             "_TZE200_suxywabt" /* model: 'TRV06-AT', vendor: 'THALEOS' */,
             "_TZE200_d3z1ukqw" /* model: 'Eco-4160', vendor: 'Echos' */,
+            "TZE2841000000_o3x45p96",
         ]),
         model: "TS0601_thermostat_3",
         vendor: "Tuya",
@@ -12527,7 +12534,7 @@ export const definitions: DefinitionWithExtend[] = [
                 "_TZE200_4utwozi2",
             ]),
             tuya.whitelabel("AVATTO", "ME168_1", "Thermostatic radiator valve", ["_TZE200_rxntag7i"]),
-            tuya.whitelabel("AVATTO", "TRV06_1", "Thermostatic radiator valve", ["_TZE284_o3x45p96"]),
+            tuya.whitelabel("AVATTO", "TRV06_1", "Thermostatic radiator valve", ["_TZE284_o3x45p96", "TZE2841000000_o3x45p96"]),
             tuya.whitelabel("EARU", "TRV06", "Smart thermostat module", ["_TZE200_yqgbrdyo", "_TZE200_rxq4iti9"]),
             tuya.whitelabel("AVATTO", "AVATTO_TRV06", "Thermostatic radiator valve", ["_TZE284_c6wv4xyo", "_TZE204_o3x45p96"]),
             tuya.whitelabel("THALEOS", "TRV06-AT", "Thermostatic radiator valve", [
@@ -15141,7 +15148,7 @@ export const definitions: DefinitionWithExtend[] = [
         },
     },
     {
-        fingerprint: tuya.fingerprint("TS0011", ["_TZ3000_qmi1cfuq", "_TZ3000_txpirhfq", "_TZ3000_ji4araar", "_TZ3000_tw4ztbp4"]),
+        fingerprint: tuya.fingerprint("TS0011", ["_TZ3000_qmi1cfuq", "_TZ3000_txpirhfq", "_TZ3000_ji4araar", "_TZ3000_tw4ztbp4", "_TZ3000_iwtpbrvn"]),
         model: "TS0011_switch_module",
         vendor: "Tuya",
         description: "1 gang switch module - (without neutral)",
@@ -15151,6 +15158,7 @@ export const definitions: DefinitionWithExtend[] = [
             {vendor: "SMATRUL", model: "TMZ02L-16A-W"},
             {vendor: "Aubess", model: "TMZ02L-16A-B"},
             tuya.whitelabel("HOMMYN", "RLZBNN01", "1-gang switch module (without Neutral)", ["_TZ3000_tw4ztbp4"]),
+            tuya.whitelabel("Moes", "ZM9LT1", "1-gang switch module", ["_TZ3000_iwtpbrvn"]),
         ],
         configure: async (device, coordinatorEndpoint) => {
             await tuya.configureMagicPacket(device, coordinatorEndpoint);
@@ -16673,11 +16681,10 @@ export const definitions: DefinitionWithExtend[] = [
             tuya.whitelabel("ONENUO", "TS0210_5oy7cysk", "Vibration sensor", ["'_TZ32101000000_5oy7cysk'"]),
             tuya.whitelabel("EKAZA", "EKVZ-T1016", "Vibration sensor", ["_TZ3210_kjafhwd2"]),
         ],
-        fromZigbee: [fz.battery, fz.ias_vibration_alarm_1_with_timeout],
+        extend: [m.battery({voltage: true, voltageReporting: true})],
+        fromZigbee: [fz.ias_vibration_alarm_1_with_timeout],
         toZigbee: [tzLocal.TS0210_sensitivity],
         exposes: [
-            e.battery(),
-            e.battery_voltage(),
             e.vibration(),
             e
                 .numeric("sensitivity", ea.STATE_SET)
@@ -22987,6 +22994,7 @@ export const definitions: DefinitionWithExtend[] = [
                 );
             } else if (device.manufacturerName === "_TZE284_s5vuaadg") {
                 exps.push(
+                    e.power_on_behavior().withAccess(ea.STATE_SET),
                     e.enum("over_current_setting", ea.STATE_SET, ["Ignore", "Alarm", "Trip"]).withDescription("Over current setting"),
                     e
                         .numeric("over_current_threshold", ea.STATE_SET)
@@ -23115,6 +23123,7 @@ export const definitions: DefinitionWithExtend[] = [
                 [118, "temperature_threshold", tuya.valueConverter.divideBy10],
                 [119, "over_power_threshold", tuya.valueConverter.raw],
                 [131, "temperature", tuya.valueConverter.divideBy10],
+                [142, "power_on_behavior", tuya.valueConverter.powerOnBehaviorEnum],
                 // The ones below might only work for _TZE284_432zhuwe
                 // https://github.com/Koenkk/zigbee-herdsman-converters/pull/9747
                 [143, "overcurrent_recloser", tuya.valueConverter.onOff],
