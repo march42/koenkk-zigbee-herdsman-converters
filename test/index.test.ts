@@ -227,19 +227,19 @@ describe("ZHC", () => {
         expect(definition.model).toStrictEqual("TS011F_plug_3");
     });
 
-    it("finds the Paulmann 291.50 white label for PIIC51104 firmware", async () => {
+    it("finds the Paulmann 291.52 white label for PIIC5800 firmware", async () => {
         const device = mockDevice(
             {
                 modelID: "RGBWW",
                 manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC51104",
+                softwareBuildID: "PIIC5800",
                 endpoints: [],
             },
             "Router",
         );
         const definition = await findByDevice(device);
 
-        expect(definition.model).toStrictEqual("291.50");
+        expect(definition.model).toStrictEqual("291.46/52");
     });
 
     it.each([

@@ -551,146 +551,88 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light()],
     },
     {
-        /* 291.xx series RGBWW lamps
-         ** - 291.44 LED Birne E27 806lm 9W RGBW+ dimmbar Matt
-         ** - 291.45 LED Birne E27 1055lm 11W RGBW+ dimmbar Matt
-         **   - 291.51 Set of 3 Bulbs E27 1055lm
-         ** - 291.46 LED Kerze E14 470lm 5W RGBW+ dimmbar Matt
-         **   - 291.52 Set of 3 291.46
-         ** - 291.47 LED Reflektor GU10 350lm 4,8W RGBW+ dimmbar Weiß matt
-         ** - 291.48 LED Reflektor GU10 350lm 4,8W RGBW+ dimmbar Schwarz matt
-         **   - 291.53 Set of 3 291.48
-         ** - 291.49 LED Reflektor GU10 350lm 4,8W RGBW+ dimmbar Chrom matt
-         ** - 291.50 LED Drop E14 RGBW+ 2200-6500 470lm 4,9W
-         **   - 291.54 Set of 3 291.50
-         **
-         ** - 291.55 LED Filament Bulb E27 CCT 2200-6500
-         ** - 291.56 LED Filament Bulb E27 RGBW+ 2200-6500
-         **   - 291.63 Set of 3 291.56
-         ** - 291.57 LED Filament Edisson E27 CCT 2200-6500
-         ** - 291.58 LED Filament Edisson E27 RGBW+ 2200-6500
-         ** - 291.59 LED Filament Globe G95 E27 CCT 2200-6500
-         ** - 291.60 LED Filament Globe G95 E27 RGBW+ 2200-6500
-         ** - 291.61 LED Filament Globe G125 E27 CCT 2200-6500
-         ** - 291.62 LED Filament Globe G125 E27 RGBW+ 2200-6500
-         */
         fingerprint: [
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5800", // 291.46
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5809",
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5804",
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC51104", // 291.50
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC51109", // 291.50
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5120",
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5A00", // 291.45
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5401", // white (291.47) or chrome (291.49)
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC5405", // white (291.47) or chrome (291.49)
-            },
-            {
-                modelID: "RGBWW",
-                manufacturerName: "Paulmann Licht GmbH",
-                softwareBuildID: "PIIC540B", // black (291.48)
-            },
+            {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", priority: -1}, // generic match for RGBW 2200-6500K
         ],
         model: "PLM_RGBWW_Light",
         vendor: "Paulmann",
-        description: "Smart Home Zigbee LED RGBWW 2200-6500K",
+        description: "Smart Home LED RGBWW 2200-6500K", // generic naming
         extend: [m.identify(), m.light({colorTemp: {range: [153, 454]}, color: {modes: ["xy", "hs"]}})],
-        /* article 291.52 is a set of 3 291.46, 291.53 is a set of 3 291.48
-         ** for now, i prevent matching with *invalid* dateCode: "PreventMatch"
-         ** maybe this whiteLable should be deleted
-         */
         whiteLabel: [
             {
                 vendor: "Paulmann",
-                model: "291.45",
+                model: "291.45/51", // 291.51 is a box set of 3x 291.45
                 description: "Smart Home LED Bulb E27 1055lm 11W RGBW+ dimmbar Matt",
                 fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5A00"}],
             },
             {
                 vendor: "Paulmann",
-                model: "291.46",
+                model: "291.46/52", // 291.52 is a set of 3x 291.46
                 description: "Smart Home LED Candle E14 470lm 5W Matt",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5800"}],
-            },
-            {
-                vendor: "Paulmann",
-                model: "291.47/48/49",
-                description: "Smart Home LED Reflektor GU10 350lm 4,8W RGBW+",
                 fingerprint: [
-                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5401"},
-                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5405"},
-                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC540B"}, // 291.48 black
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5800"},
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5809"}, // 291.46
                 ],
             },
             {
                 vendor: "Paulmann",
-                model: "291.50",
-                description: "Smart Home LED Drop E14 RGBW+ 2200-6500 470lm 4,9W",
+                model: "291.47/48/49/53", // 291.53 is a set of 3x 291.48
+                description: "Smart Home LED Reflektor GU10 350lm 4.8W RGBW+",
+                fingerprint: [
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5401"},
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5405"}, // black (291.48)
+                    {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC540B"}, // black (291.48)
+                ],
+            },
+            {
+                vendor: "Paulmann",
+                model: "291.50/54", // 291.54 is a set of 3x 291.50
+                description: "Smart Home LED Drop E14 RGBW+ 2200-6500 470lm 4.9W",
                 fingerprint: [
                     {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51104"},
                     {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51109"},
                 ],
             },
+            /* TODO: have softwareBuildID to match, need product
             {
                 vendor: "Paulmann",
-                model: "291.51",
-                description: "Set of 3 Smart Home LED 291.45",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5A00", dateCode: "PreventMatch"}],
+                model: "291.",
+                description: "Smart Home LED E14",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5120"}],
             },
             {
                 vendor: "Paulmann",
-                model: "291.52",
-                description: "Set of 3 Smart Home LED 291.46",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5800", dateCode: "PreventMatch"}],
+                model: "291.",
+                description: "Smart Home LED E14",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5804"}],
+            },
+            */
+            /* TODO: need softwareBuildID to match 
+            {
+                vendor: "Paulmann",
+                model: "291.56/63", // 291.63 is a set of 3x 291.56
+                description: "Smart Home LED Filament Bulb E27 RGBW+ 2200-6500K",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
             },
             {
                 vendor: "Paulmann",
-                model: "291.53",
-                description: "Set of 3 Smart Home LED 291.48",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC540B", dateCode: "PreventMatch"}],
+                model: "291.58",
+                description: "Smart Home LED Filament Edison E27 RGBW+ 2200-6500K",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
             },
             {
                 vendor: "Paulmann",
-                model: "291.54",
-                description: "Set of 3 Smart Home LED 291.50",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51109", dateCode: "PreventMatch"}],
+                model: "291.60",
+                description: "Smart Home LED Filament Globe G95 E27 RGBW+ 2200-6500K",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
             },
-            // 291.63 Set of 3 291.56
+            {
+                vendor: "Paulmann",
+                model: "291.58",
+                description: "Smart Home LED Filament Globe G125 E27 RGBW+ 2200-6500K",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
+            },
+            */
         ],
     },
     {
