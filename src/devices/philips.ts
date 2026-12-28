@@ -2819,7 +2819,7 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [philips.m.light({colorTemp: {range: [153, 500]}, color: true}), m.identify()],
     },
     {
-        zigbeeModel: ["5063330P7"],
+        zigbeeModel: ["5063330P7", "929003810101_01", "929003810101_02", "929003810101_03"],
         model: "5063330P7",
         vendor: "Philips",
         description: "Hue Bluetooth white & color ambiance spot Fugato black (3 spots)",
@@ -3166,7 +3166,7 @@ export const definitions: DefinitionWithExtend[] = [
             e.temperature(),
             e.occupancy(),
             e.battery(),
-            e.enum("motion_sensitivity", ea.ALL, ["low", "medium", "high"]),
+            e.enum("motion_sensitivity", ea.ALL, ["low", "medium", "high", "very_high", "max"]),
             e.binary("led_indication", ea.ALL, true, false).withDescription("Blink green LED on motion detection"),
             e.numeric("occupancy_timeout", ea.ALL).withUnit("s").withValueMin(0).withValueMax(65535),
         ],
@@ -4661,7 +4661,7 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [philips.m.light({colorTemp: {range: [153, 500]}, color: true}), m.identify()],
     },
     {
-        zigbeeModel: ["929003117101", "929003117201"],
+        zigbeeModel: ["929003117101", "929003117201", "929003618001"],
         model: "929003117201",
         vendor: "Philips",
         description: "Hue Perifo ceiling light, 3 pendant (White)",
@@ -5303,11 +5303,18 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [philips.m.light({colorTemp: {range: [153, 447]}, color: {modes: ["xy", "hs"], enhancedHue: true}}), m.identify()],
     },
     {
+        zigbeeModel: ["929004295001"],
+        model: "929004295001",
+        vendor: "Philips",
+        description: "Hue Essential lightstrip (10m)",
+        extend: [m.identify(), philips.m.light({colorTemp: {range: [153, 447]}, color: {modes: ["xy", "hs"], enhancedHue: true}, gradient: true})],
+    },
+    {
         zigbeeModel: ["929004295101"],
         model: "929004295101",
         vendor: "Philips",
         description: "Hue Essential Flex lightstrip (5m)",
-        extend: [m.identify(), philips.m.light({colorTemp: {range: [153, 447]}, color: {modes: ["xy", "hs"], enhancedHue: true}})],
+        extend: [m.identify(), philips.m.light({colorTemp: {range: [153, 447]}, color: {modes: ["xy", "hs"], enhancedHue: true}, gradient: true})],
     },
     {
         zigbeeModel: ["929004610902", "929004611002", "929004611102"],
