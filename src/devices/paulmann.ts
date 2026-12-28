@@ -137,7 +137,8 @@ export const definitions: DefinitionWithExtend[] = [
             {modelID: "RGBW light ", manufacturerName: "Paulmann Licht GmbH ", priority: 0}, // loose match catching as fallback
             {modelID: "RGBW light", priority: 0}, // loose match catching as fallback (is this better than zigbeeModel matching?)
             {modelID: "RGBW_light", priority: 0}, // loose match catching as fallback (is this better than zigbeeModel matching?)
-            {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", priority: 0}, // match is very broad, from model "948.47/29165"
+            {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", priority: 0}, // match is very broad, from model "924.70"
+            {modelID: "RGBW Controller", manufacturerName: "Paulmann Licht", priority: 0}, // 941.91
         ],
         model: "PLM_RGBW_Light",
         version: "0.0.1", // version to ensure Zigbee2MQTT configures again
@@ -172,12 +173,28 @@ export const definitions: DefinitionWithExtend[] = [
                 description: "Smart Home LED E27 7.5W 650lm RGBW 2700K",
             },
             {
-                fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH"}],
-                model: "948.47/29165",
+                fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC413"}],
+                model: "924.70",
                 vendor: "Paulmann",
-                description: "RGBW light",
+                description: "LED RGBW+ Module Recessed Light Zigbee Base Coin Single",
+            },
+            {
+                fingerprint: [{modelID: "RGBW Controller", manufacturerName: "Paulmann Licht"}], // wish for more fingerprinting
+                model: "94191",
+                vendor: "Paulmann",
+                description: "Plug & shine LED strip",
             },
         ],
+    },
+    {
+        //{"modelId":"RGBW","manufacturerName":"Paulmann Licht GmbH","powerSource":1,"zclVersion":3,"appVersion":0,"stackVersion":2,"hwVersion":128,"swBuildId":"PBELT401"}
+        fingerprint: [
+            {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PBELT401", priority: 1}, // higher priority, needs to beat "PLM_RGBW_Light"
+        ],
+        model: "948.47/291.65",
+        vendor: "Paulmann",
+        description: "LED RGBW Module 2000-6500K",
+        extend: [m.light({colorTemp: {range: [153, 500]}, color: {modes: ["xy", "hs"]}})],
     },
     {
         fingerprint: [
@@ -392,13 +409,6 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"]}})],
     },
     {
-        fingerprint: [{modelID: "RGBW Controller", manufacturerName: "Paulmann Licht"}],
-        model: "94191",
-        vendor: "Paulmann",
-        description: "Plug & shine LED strip",
-        extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"]}})],
-    },
-    {
         zigbeeModel: ["H036-0006"],
         model: "929.63",
         vendor: "Paulmann",
@@ -411,13 +421,6 @@ export const definitions: DefinitionWithExtend[] = [
         vendor: "Paulmann",
         description: "SmartHome Zigbee LED-Modul Coin 1x6W White",
         extend: [m.light()],
-    },
-    {
-        fingerprint: [{modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC413"}],
-        model: "924.70",
-        vendor: "Paulmann",
-        description: "LED RGBW+ Module Recessed Light Zigbee Base Coin Single",
-        extend: [m.light({colorTemp: {range: [153, 370]}, color: {modes: ["xy", "hs"]}})],
     },
     {
         zigbeeModel: ["371000001"],
