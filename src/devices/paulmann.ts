@@ -143,13 +143,12 @@ export const definitions: DefinitionWithExtend[] = [
         model: "PLM_RGBW_Light",
         version: "0.0.1", // version to ensure Zigbee2MQTT configures again
         vendor: "Paulmann",
-        description: "Smart Home Light, RGBW",
+        description: "Smart Home Light, RGBW 2700-6500K",
         extend: [
             m.identify(),
             m.light({
                 colorTemp: {range: [153, 370], startup: false},
                 color: {modes: ["xy", "hs"], enhancedHue: true, applyRedFix: true},
-                powerOnBehavior: false,
                 turnsOffAtBrightness1: true,
             }),
         ],
@@ -187,14 +186,66 @@ export const definitions: DefinitionWithExtend[] = [
         ],
     },
     {
-        //{"modelId":"RGBW","manufacturerName":"Paulmann Licht GmbH","powerSource":1,"zclVersion":3,"appVersion":0,"stackVersion":2,"hwVersion":128,"swBuildId":"PBELT401"}
+        fingerprint: [
+            {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC4200", priority: 1}, // 291.56/63
+        ],
+        model: "PLM_RGBW_Light_2200-6500K",
+        vendor: "Paulmann",
+        description: "Smart Home Light, RGBW+ 2200-6500K",
+        extend: [
+            m.identify(),
+            m.light({
+                colorTemp: {range: [153, 454], startup: false},
+                color: {modes: ["xy", "hs"]},
+            }),
+        ],
+        whiteLabel: [
+            {
+                //{"id":106,"type":"Router","ieeeAddr":"0xa4c13800ac471de6","nwkAddr":39920,"manufId":4632,"manufName":"Paulmann Licht GmbH","powerSource":"Mains (single phase)","modelId":"RGBW","epList":[1,242],"endpoints":{"1":{"profId":260,"epId":1,"devId":269,"inClusterList":[0,3,4,5,6,8,768,4096,4111],"outClusterList":[25],"clusters":{"genBasic":{"attributes":{"modelId":"RGBW","manufacturerName":"Paulmann Licht GmbH","powerSource":1,"zclVersion":3,"appVersion":0,"stackVersion":2,"hwVersion":146,"swBuildId":"PIIC4200"}},"lightingColorCtrl":{"attributes":{"colorCapabilities":31,"colorTempPhysicalMin":153,"colorTempPhysicalMax":454}}},"binds":[],"configuredReportings":[],"meta":{}},"242":{"profId":41440,"epId":242,"devId":97,"inClusterList":[],"outClusterList":[33],"clusters":{},"binds":[],"configuredReportings":[],"meta":{}}},"appVersion":0,"stackVersion":2,"hwVersion":146,"swBuildId":"PIIC4200","zclVersion":3,"interviewCompleted":true,"interviewState":"SUCCESSFUL","meta":{"configured":"0.0.1"},"lastSeen":1798459125862}
+                fingerprint: [
+                    {
+                        modelID: "RGBW",
+                        manufacturerName: "Paulmann Licht GmbH",
+                        softwareBuildID: "PIIC4200",
+                        zclVersion: 3,
+                        applicationVersion: 0,
+                        stackVersion: 2,
+                        hardwareVersion: 146,
+                    },
+                ],
+                model: "291.56/63/58/60/62",
+                vendor: "Paulmann",
+                description: "Filament LED 470lm 6.3W RGBW+ dimmable Gold",
+            },
+        ],
+    },
+    {
         fingerprint: [
             {modelID: "RGBW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PBELT401", priority: 1}, // higher priority, needs to beat "PLM_RGBW_Light"
         ],
-        model: "948.47/291.65",
+        model: "PLM_RGBW_Light_2000-6500K",
         vendor: "Paulmann",
-        description: "LED RGBW Module 2000-6500K",
-        extend: [m.light({colorTemp: {range: [153, 500]}, color: {modes: ["xy", "hs"]}})],
+        description: "Smart Home Light, RGBW+ 2000-6500K",
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 500], startup: false}, color: {modes: ["xy", "hs"]}})],
+        whiteLabel: [
+            {
+                //{"modelId":"RGBW","manufacturerName":"Paulmann Licht GmbH","powerSource":1,"zclVersion":3,"appVersion":0,"stackVersion":2,"hwVersion":128,"swBuildId":"PBELT401"}
+                fingerprint: [
+                    {
+                        modelID: "RGBW",
+                        manufacturerName: "Paulmann Licht GmbH",
+                        softwareBuildID: "PBELT401",
+                        zclVersion: 3,
+                        applicationVersion: 0,
+                        stackVersion: 2,
+                        hardwareVersion: 128,
+                    },
+                ],
+                model: "948.47",
+                vendor: "Paulmann",
+                description: "LED RGBW Module 2000-6500K",
+            },
+        ],
     },
     {
         fingerprint: [
@@ -237,7 +288,7 @@ export const definitions: DefinitionWithExtend[] = [
         whiteLabel: [
             {
                 // priority:-2 because it is indistinguishable and should not match
-                fingerprint: [{modelID: "798.15", priority: -2}], // dummy modelID: "500.45"
+                fingerprint: [{modelID: "798.15", priority: -2}], // dummy for original modelID: "500.45"
                 model: "798.15",
                 vendor: "Paulmann",
                 description: "Pendulum Light Aptare",
@@ -258,7 +309,7 @@ export const definitions: DefinitionWithExtend[] = [
         whiteLabel: [
             {
                 // priority:-2 because it is indistinguishable and should not match
-                fingerprint: [{modelID: "500.64", priority: -2}], // dummy modelID: "500.46"
+                fingerprint: [{modelID: "500.64", priority: -2}], // dummy for original modelID: "500.46"
                 model: "500.64",
                 vendor: "Paulmann",
                 description: "Down Lights Tuneable White 2700-6500K 3x3.5W 3x180lm",
@@ -460,6 +511,7 @@ export const definitions: DefinitionWithExtend[] = [
         extend: [m.light()],
     },
     {
+        //{"id":44,"type":"EndDevice","ieeeAddr":"0x00158d0009a600ec","nwkAddr":52772,"manufId":4632,"manufName":"Paulmann Licht GmbH\u0000","powerSource":"Battery","modelId":"50067","epList":[1],"endpoints":{"1":{"profId":260,"epId":1,"devId":2048,"inClusterList":[0,3,4096],"outClusterList":[4,3,6,8,768,4096],"clusters":{"genBasic":{"attributes":{"modelId":"50067","manufacturerName":"Paulmann Licht GmbH\u0000","powerSource":3,"zclVersion":3,"appVersion":2,"stackVersion":1,"hwVersion":16,"dateCode":"20160301","swBuildId":"2000-0001"},"attributeList":{}}},"binds":[],"configuredReportings":[],"meta":{}}},"appVersion":2,"stackVersion":1,"hwVersion":16,"dateCode":"20160301","swBuildId":"2000-0001","zclVersion":3,"interviewCompleted":true,"interviewState":"SUCCESSFUL","meta":{},"lastSeen":1798457842416}
         zigbeeModel: ["RemoteControl", "50067"],
         model: "500.67",
         vendor: "Paulmann",
@@ -555,12 +607,12 @@ export const definitions: DefinitionWithExtend[] = [
     },
     {
         fingerprint: [
-            {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", priority: -1}, // generic match for RGBW 2200-6500K
+            {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH"}, // generic match for RGBW 2200-6500K
         ],
         model: "PLM_RGBWW_Light",
         vendor: "Paulmann",
         description: "Smart Home LED RGBWW 2200-6500K", // generic naming
-        extend: [m.identify(), m.light({colorTemp: {range: [153, 454]}, color: {modes: ["xy", "hs"]}})],
+        extend: [m.identify(), m.light({colorTemp: {range: [153, 454], startup: false}, color: {modes: ["xy", "hs"]}})],
         whiteLabel: [
             {
                 vendor: "Paulmann",
@@ -596,46 +648,12 @@ export const definitions: DefinitionWithExtend[] = [
                     {modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC51109"},
                 ],
             },
-            /* TODO: have softwareBuildID to match, need product
             {
                 vendor: "Paulmann",
-                model: "291.",
-                description: "Smart Home LED E14",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5120"}],
+                model: "291.44/45/46/47/48/49/50",
+                description: "Smart Home LED RGBW+ E27/E14/GU10",
+                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5900"}],
             },
-            {
-                vendor: "Paulmann",
-                model: "291.",
-                description: "Smart Home LED E14",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "PIIC5804"}],
-            },
-            */
-            /* TODO: need softwareBuildID to match 
-            {
-                vendor: "Paulmann",
-                model: "291.56/63", // 291.63 is a set of 3x 291.56
-                description: "Smart Home LED Filament Bulb E27 RGBW+ 2200-6500K",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
-            },
-            {
-                vendor: "Paulmann",
-                model: "291.58",
-                description: "Smart Home LED Filament Edison E27 RGBW+ 2200-6500K",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
-            },
-            {
-                vendor: "Paulmann",
-                model: "291.60",
-                description: "Smart Home LED Filament Globe G95 E27 RGBW+ 2200-6500K",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
-            },
-            {
-                vendor: "Paulmann",
-                model: "291.58",
-                description: "Smart Home LED Filament Globe G125 E27 RGBW+ 2200-6500K",
-                fingerprint: [{modelID: "RGBWW", manufacturerName: "Paulmann Licht GmbH", softwareBuildID: "TODO:"}],
-            },
-            */
         ],
     },
     {
