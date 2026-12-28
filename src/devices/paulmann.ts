@@ -203,7 +203,7 @@ export const definitions: DefinitionWithExtend[] = [
         ],
         model: "PLM_Dimmable_Light",
         vendor: "Paulmann",
-        description: "Zigbee Dimmer, Switch/Dimm Controller or Dimmable Light, ",
+        description: "Zigbee Dimmable Light, Switch/Dimm Controller or Dimmer",
         extend: [m.light()],
     },
     {
